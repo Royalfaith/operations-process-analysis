@@ -1,5 +1,5 @@
 -- =====================================================================
--- Operations & Process Analysis — File 03 of 04
+-- Operations & Process Analysis: File 03 of 04
 -- Analysis queries Q1–Q14. Each result set is exported in
 -- sql/results/ with the same numbering (e.g. Q4 -> 04_*.csv).
 -- Requires MySQL 8.x (CTEs + window functions).
@@ -69,7 +69,7 @@ ORDER BY cases DESC;
 -- Q3. Lead time by outcome (days, first -> last event of the case)
 -- WARNING: this is duration-to-last-event, not duration-to-decision.
 -- Q14 shows the post-decision tail is seconds-to-minutes, so the two
--- are numerically near-identical here — check before reusing elsewhere.
+-- are numerically near-identical here: check before reusing elsewhere.
 -- Also: 'Open' cases are right-censored (still running at log end).
 -- =====================================================================
 WITH ranked AS (
@@ -89,46 +89,48 @@ GROUP BY outcome
 ORDER BY cases DESC;
 
 -- =====================================================================
--- Q4. Waiting vs service time per work activity (FIFO pairing)
--- Work items repeat within a case, so SCHEDULE/START/COMPLETE are paired
--- by rank: the k-th SCHEDULE pairs with the k-th START (waiting), and
--- the k-th START with the k-th COMPLETE (service). This is the standard
--- interpretation; 45,137 STARTs have no SCHEDULE (direct starts) and are
--- excluded from waiting time (their queue wait is unobservable), and
--- 1,040 COMPLETEs have no START (excluded from service time).
--- HEADLINE: every W_ activity's measured service time is minutes, while
--- waits run to days — e.g. W_Nabellen offertes waits are bimodal
--- (55% immediate, ~40% scheduled 3–14 days out; see README).
+-- Q4. Waiting vs service time per work activity (next-event pairing)
+-- Waiting: each SCHEDULE pairs with the next START in the same
+-- case+activity (SCHEDULE/START) stream. Service: each START pairs
+-- with the next COMPLETE in the same (START/COMPLETE) stream.
+-- Do NOT pair by rank (k-th SCHEDULE with k-th START): when direct
+-- STARTs interleave (45,137 of 71,376 STARTs have no SCHEDULE), ranks
+-- drift and the pairing produces negative waits (2,189 of them when
+-- this logic was replicated). Next-event pairing cannot go negative
+-- because events are time-ordered within each stream.
+-- Coverage: 26,233 of 26,318 SCHEDULEs are followed by a START in
+-- their stream; 71,371 of 71,376 STARTs are followed by a COMPLETE.
+-- HEADLINE: every W_ activity's measured service time is minutes,
+-- while waits run to days. W_Nabellen offertes waits are bimodal
+-- (55% immediate, about 40% scheduled 3-14 days out; METHODOLOGY.md).
 -- =====================================================================
-WITH sched AS (
-  SELECT case_id, activity, event_ts,
-         ROW_NUMBER() OVER (PARTITION BY case_id, activity ORDER BY event_index) AS rn
+WITH ev_wait AS (
+  SELECT case_id, activity, lifecycle, event_ts,
+         LEAD(lifecycle) OVER w AS next_l,
+         LEAD(event_ts)  OVER w AS next_ts
   FROM event_log
-  WHERE is_work_item = 1 AND lifecycle = 'SCHEDULE'
-),
-starts AS (
-  SELECT case_id, activity, event_ts,
-         ROW_NUMBER() OVER (PARTITION BY case_id, activity ORDER BY event_index) AS rn
-  FROM event_log
-  WHERE is_work_item = 1 AND lifecycle = 'START'
-),
-completes AS (
-  SELECT case_id, activity, event_ts,
-         ROW_NUMBER() OVER (PARTITION BY case_id, activity ORDER BY event_index) AS rn
-  FROM event_log
-  WHERE is_work_item = 1 AND lifecycle = 'COMPLETE'
+  WHERE is_work_item = 1 AND lifecycle IN ('SCHEDULE', 'START')
+  WINDOW w AS (PARTITION BY case_id, activity ORDER BY event_index)
 ),
 waits AS (
-  SELECT s.activity,
-         TIMESTAMPDIFF(SECOND, sc.event_ts, s.event_ts) / 86400.0 AS wait_days
-  FROM starts s
-  JOIN sched sc ON sc.case_id = s.case_id AND sc.activity = s.activity AND sc.rn = s.rn
+  SELECT activity,
+         TIMESTAMPDIFF(SECOND, event_ts, next_ts) / 86400.0 AS wait_days
+  FROM ev_wait
+  WHERE lifecycle = 'SCHEDULE' AND next_l = 'START'
+),
+ev_svc AS (
+  SELECT case_id, activity, lifecycle, event_ts,
+         LEAD(lifecycle) OVER w AS next_l,
+         LEAD(event_ts)  OVER w AS next_ts
+  FROM event_log
+  WHERE is_work_item = 1 AND lifecycle IN ('START', 'COMPLETE')
+  WINDOW w AS (PARTITION BY case_id, activity ORDER BY event_index)
 ),
 services AS (
-  SELECT s.activity,
-         TIMESTAMPDIFF(SECOND, s.event_ts, c.event_ts) / 86400.0 AS service_days
-  FROM starts s
-  JOIN completes c ON c.case_id = s.case_id AND c.activity = s.activity AND c.rn = s.rn
+  SELECT activity,
+         TIMESTAMPDIFF(SECOND, event_ts, next_ts) / 86400.0 AS service_days
+  FROM ev_svc
+  WHERE lifecycle = 'START' AND next_l = 'COMPLETE'
 ),
 wait_agg AS (
   SELECT activity, wait_days,
@@ -216,7 +218,9 @@ ORDER BY n_nabellen_starts;
 
 -- =====================================================================
 -- Q7b. Offer-stage duration by outcome (first O_SENT -> last event)
--- The offer stage dominates successful-case lead time (median ~14 days).
+-- The offer stage is the longest stage for approved cases (median 13.8 days
+-- from first O_SENT to last event). Part of this elapsed time may be
+-- applicant response time, which the log cannot separate from internal delay.
 -- =====================================================================
 WITH first_sent AS (
   SELECT case_id, MIN(event_ts) AS sent_ts
@@ -248,7 +252,7 @@ ORDER BY cases DESC;
 -- =====================================================================
 -- Q8. Outcome mix by requested-amount band (non-monotonic!)
 -- Approval rises from 8.8% (<=5000) to 25.3% (20000-30000), then falls.
--- The >50000 band has only 88 cases (4 approvals) — report it, but do
+-- The >50000 band has only 88 cases (4 approvals): report it, but do
 -- not over-conclude from it.
 -- =====================================================================
 SELECT amount_band,
@@ -302,7 +306,7 @@ ORDER BY n_resources;
 
 -- =====================================================================
 -- Q11. Calendar effect: submissions vs work-item events by weekday
--- Sunday: 1,153 submissions but only 202 work events — the process pauses.
+-- Sunday: 1,153 submissions but only 202 work events: the process pauses.
 -- =====================================================================
 SELECT DAYNAME(event_ts) AS weekday,
        SUM(activity = 'A_SUBMITTED') AS submissions,
@@ -315,7 +319,7 @@ ORDER BY FIELD(weekday, 'Monday','Tuesday','Wednesday','Thursday','Friday','Satu
 -- Q12. Weekly trend + right-censoring check
 -- Volume is stable (~500-740 starts/week). %closed falls toward the log
 -- end (71% in the last week) purely because recent cases are still
--- running — do not read late-cohort durations at face value.
+-- running: do not read late-cohort durations at face value.
 -- Week start = Monday of the registration week (MySQL 8 idiom).
 -- =====================================================================
 SELECT DATE_SUB(DATE(start_ts), INTERVAL WEEKDAY(start_ts) DAY) AS week_start,
@@ -328,7 +332,7 @@ ORDER BY week_start;
 
 -- =====================================================================
 -- Q13. Touch time vs lead time by outcome
--- service_days_total = sum of paired START->COMPLETE times per case.
+-- service_days_total = sum of START -> next COMPLETE times per case (Q4 method).
 -- Approved cases: median lead 14.49 days vs median hands-on 0.049 days
 -- (0.34%). Lead time is waiting, not working.
 -- CAVEAT: START->COMPLETE values near zero suggest system click-logging
@@ -360,7 +364,7 @@ ORDER BY CASE outcome WHEN 'Approved (activated)' THEN 1 WHEN 'Cancelled' THEN 2
 -- 1 day). So duration-to-last-event ~= duration-to-decision here.
 -- After A_ACTIVATED the trailing events are same-millisecond system
 -- bursts (A_APPROVED/A_REGISTERED logged after A_ACTIVATED in 659 cases)
--- plus in-flight items completing seconds later — a logging artefact,
+-- plus in-flight items completing seconds later: a logging artefact,
 -- not post-approval work.
 -- =====================================================================
 WITH first_term AS (

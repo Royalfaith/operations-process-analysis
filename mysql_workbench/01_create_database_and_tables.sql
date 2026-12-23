@@ -1,5 +1,5 @@
 -- =====================================================================
--- Operations & Process Analysis — BPI Challenge 2012 loan applications
+-- Operations & Process Analysis: BPI Challenge 2012 loan applications
 -- File 01 of 04: create database, staging tables and cleaned tables.
 -- Run this first in MySQL Workbench (MySQL 8.x recommended: window
 -- functions and CTEs are used in 03_analysis_queries.sql).
@@ -15,9 +15,10 @@ USE operations_process;
 -- Staging tables: exactly as imported from the processed CSVs.
 -- event_log.csv = flattened XES event log (262,200 events).
 --   Columns missing in the source log (e.g. org:resource on 18,010
---   events) are stored as 'UNKNOWN' — see 02_import_and_clean_data.sql.
--- case_log.csv  = one row per case (13,087 applications) derived from
---   the event log with the rules documented in 02.
+--   events) are stored as 'UNKNOWN': see 02_import_and_clean_data.sql.
+-- case_log.csv  = the case table (13,087 applications) exported for
+--   convenience / Excel. It is loaded here ONLY as a reference copy;
+--   the analysis table case_log is built from event_log in 02.
 -- ---------------------------------------------------------------------
 DROP TABLE IF EXISTS event_log_staging;
 CREATE TABLE event_log_staging (
@@ -97,7 +98,7 @@ CREATE TABLE case_log (
   n_resources        INT,             -- distinct resources excl. 'UNKNOWN'; incl. system 112
   variant            TEXT,            -- full activity sequence, ' > ' separated
   n_nabellen_starts  INT,             -- W_Nabellen offertes STARTs ('chase the offer')
-  service_days_total DECIMAL(12,4),   -- sum of START->COMPLETE times (paired, see Q4)
+  service_days_total DECIMAL(12,4),   -- sum of START->next COMPLETE times (built in 02, method in Q4)
   has_repeat_w       TINYINT,         -- 1 if any W_ activity completed >1x in the case
   KEY idx_outcome (outcome),
   KEY idx_band    (amount_band)

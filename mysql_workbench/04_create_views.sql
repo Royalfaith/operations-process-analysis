@@ -1,9 +1,9 @@
 -- =====================================================================
--- Operations & Process Analysis — File 04 of 04
+-- Operations & Process Analysis: File 04 of 04
 -- Reusable views. vw_case_summary and vw_case_outcomes are derived
 -- from event_log alone and should reproduce the shipped case_log.csv
 -- columns (outcome, n_events, n_resources, n_nabellen_starts,
--- has_repeat_w) — a built-in reconciliation check.
+-- has_repeat_w): a built-in reconciliation check.
 -- =====================================================================
 USE operations_process;
 
@@ -37,12 +37,14 @@ SELECT
        ELSE 'Open (no terminal state)' END AS outcome
 FROM vw_case_summary;
 
--- Reconciliation: rows where the shipped case_log disagrees with the
--- event-derived outcome. Expected: 0 rows.
-SELECT c.case_id, c.outcome AS case_log_outcome, v.outcome AS event_derived_outcome
+-- Reconciliation: built case_log vs shipped reference CSV.
+-- Expected: 0 mismatching rows (outcome, variant, event count).
+SELECT c.case_id, c.outcome AS built_outcome, s.outcome AS reference_outcome
 FROM case_log c
-JOIN vw_case_outcomes v ON v.case_id = c.case_id
-WHERE c.outcome <> v.outcome;
+JOIN case_log_staging s ON s.case_id = CAST(c.case_id AS CHAR)
+WHERE c.outcome <> s.outcome
+   OR c.variant <> s.variant
+   OR c.n_events <> CAST(s.n_events AS UNSIGNED);
 
 -- Funnel snapshot view (cases ever reaching each stage).
 DROP VIEW IF EXISTS vw_funnel;
@@ -65,44 +67,41 @@ FROM (
   SELECT 'Activated (success)', 'A_ACTIVATED'
 ) s;
 
--- Waiting/service statistics per work activity (same FIFO pairing as Q4).
+-- Waiting/service statistics per work activity (same next-event pairing as Q4).
 DROP VIEW IF EXISTS vw_activity_performance;
 CREATE VIEW vw_activity_performance AS
-WITH sched AS (
-  SELECT case_id, activity, event_ts,
-         ROW_NUMBER() OVER (PARTITION BY case_id, activity ORDER BY event_index) AS rn
-  FROM event_log WHERE is_work_item = 1 AND lifecycle = 'SCHEDULE'
+WITH ev_wait AS (
+  SELECT case_id, activity, lifecycle, event_ts,
+         LEAD(lifecycle) OVER w AS next_l,
+         LEAD(event_ts)  OVER w AS next_ts
+  FROM event_log
+  WHERE is_work_item = 1 AND lifecycle IN ('SCHEDULE', 'START')
+  WINDOW w AS (PARTITION BY case_id, activity ORDER BY event_index)
 ),
-starts AS (
-  SELECT case_id, activity, event_ts,
-         ROW_NUMBER() OVER (PARTITION BY case_id, activity ORDER BY event_index) AS rn
-  FROM event_log WHERE is_work_item = 1 AND lifecycle = 'START'
-),
-completes AS (
-  SELECT case_id, activity, event_ts,
-         ROW_NUMBER() OVER (PARTITION BY case_id, activity ORDER BY event_index) AS rn
-  FROM event_log WHERE is_work_item = 1 AND lifecycle = 'COMPLETE'
+ev_svc AS (
+  SELECT case_id, activity, lifecycle, event_ts,
+         LEAD(lifecycle) OVER w AS next_l,
+         LEAD(event_ts)  OVER w AS next_ts
+  FROM event_log
+  WHERE is_work_item = 1 AND lifecycle IN ('START', 'COMPLETE')
+  WINDOW w AS (PARTITION BY case_id, activity ORDER BY event_index)
 ),
 waits AS (
-  SELECT s.activity, TIMESTAMPDIFF(SECOND, sc.event_ts, s.event_ts) / 86400.0 AS wait_days
-  FROM starts s
-  JOIN sched sc ON sc.case_id = s.case_id AND sc.activity = s.activity AND sc.rn = s.rn
+  SELECT activity, TIMESTAMPDIFF(SECOND, event_ts, next_ts) / 86400.0 AS wait_days
+  FROM ev_wait WHERE lifecycle = 'SCHEDULE' AND next_l = 'START'
 ),
 services AS (
-  SELECT s.activity, TIMESTAMPDIFF(SECOND, s.event_ts, c.event_ts) / 86400.0 AS service_days
-  FROM starts s
-  JOIN completes c ON c.case_id = s.case_id AND c.activity = s.activity AND c.rn = s.rn
+  SELECT activity, TIMESTAMPDIFF(SECOND, event_ts, next_ts) / 86400.0 AS service_days
+  FROM ev_svc WHERE lifecycle = 'START' AND next_l = 'COMPLETE'
 )
 SELECT w.activity,
        w.wait_n, w.wait_mean_days,
        s.service_n, s.service_mean_days
 FROM (
-  SELECT activity, COUNT(*) AS wait_n,
-         AVG(wait_days) AS wait_mean_days
+  SELECT activity, COUNT(*) AS wait_n, AVG(wait_days) AS wait_mean_days
   FROM waits GROUP BY activity
 ) w
 JOIN (
-  SELECT activity, COUNT(*) AS service_n,
-         AVG(service_days) AS service_mean_days
+  SELECT activity, COUNT(*) AS service_n, AVG(service_days) AS service_mean_days
   FROM services GROUP BY activity
 ) s ON s.activity = w.activity;
