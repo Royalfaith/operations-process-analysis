@@ -1,7 +1,7 @@
-activity,cases_with_repeat,max_repeats,pct_of_all_cases
-W_Completeren aanvraag,4420,34,33.77
-W_Nabellen offertes,4274,33,32.66
-W_Valideren aanvraag,2020,28,15.44
-W_Nabellen incomplete dossiers,1474,60,11.26
-W_Afhandelen leads,772,15,5.9
-W_Beoordelen fraude,81,9,0.62
+activity,cases_with_repeat,pct_of_all_cases,max_repeats_in_a_case
+W_Completeren aanvraag,4420,33.77,34
+W_Nabellen offertes,4274,32.66,33
+W_Valideren aanvraag,2020,15.44,28
+W_Nabellen incomplete dossiers,1474,11.26,60
+W_Afhandelen leads,772,5.90,15
+W_Beoordelen fraude,81,0.62,9

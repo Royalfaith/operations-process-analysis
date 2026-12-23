@@ -57,6 +57,10 @@ Two limits stay regardless of pairing method:
 - Direct STARTs (63% of STARTs) have no SCHEDULE, so the queue time before them is unobservable. Waiting statistics describe scheduled items only.
 - Measured service times are minutes for every activity (medians between 0.0001 and 0.0084 days). That pattern fits system click-logging better than sustained human effort. Service time is a lower bound on hands-on effort, and "hands-on share of lead time" figures should be read that way.
 
+## Percentile note
+
+P90 values in `sql/results/` use the nearest-rank method (`CEIL(0.9 * n)` in Q3/Q4/Q7b). The Excel workbook uses its own `PERCENTILE` function (linear interpolation) for the P90 columns on `Outcome_Summary`, so workbook P90s can differ from the CSVs by up to about 0.02 days. Means and medians agree.
+
 ## Lead time and the post-decision tail
 
 Lead time is first event to last event per case. A natural objection is that cases may log admin work after the decision event, inflating duration. Q14 checks this: 55.1% of declined cases and 76.7% of cancelled cases have events after `A_DECLINED` / `A_CANCELLED` (for example `W_Afhandelen leads` completes after the decline in 2,234 cases), but the median tail is 0.000 days and about 0% of tails exceed 1 day. Duration to last event and duration to decision are therefore near-identical on this log. After `A_ACTIVATED`, trailing events are mostly same-millisecond system bursts (A_APPROVED and A_REGISTERED are logged after A_ACTIVATED in 659 cases) plus in-flight items completing seconds later.
@@ -94,7 +98,7 @@ Waiting and service time by work activity, next-event pairing (Q4):
 |---|---:|---:|---:|---:|---:|
 | W_Nabellen offertes (chase offer) | 6,619 | 2.82 | 0.00 | 7.72 | 0.0065 |
 | W_Valideren aanvraag (validate) | 4,972 | 1.81 | 1.07 | 4.92 | 0.0145 |
-| W_Beoordelen fraude (assess fraud) | 124 | 0.91 | 0.43 | 2.84 | 0.0064 |
+| W_Beoordelen fraude (assess fraud) | 124 | 0.91 | 0.43 | 2.85 | 0.0064 |
 | W_Completeren aanvraag (complete application) | 7,368 | 0.24 | 0.07 | 0.72 | 0.0071 |
 | W_Afhandelen leads (handle leads) | 4,771 | 0.21 | 0.03 | 0.62 | 0.0118 |
 | W_Nabellen incomplete dossiers (follow up incomplete files) | 2,379 | 0.07 | 0.03 | 0.16 | 0.0088 |
@@ -124,4 +128,4 @@ Variants (Q5): 4,366 distinct activity sequences. The most common is the instant
 
 Weekday pattern (Q11): submissions Mon-Fri 1,731-2,399 per weekday, Sat 1,161, Sun 1,153. Work-item START+COMPLETE events: weekdays 22,687-29,864, Sat 11,999, Sun 202.
 
-Resources per case (Q10b): median 3 distinct recorded resources (including system `112`, excluding `UNKNOWN`), mean 4.6, maximum 31. The 3,429 cases touched by one resource are the instant-decline cases, handled by the system alone.
+Resources per case (Q10b): median 3 distinct recorded resources (including system `112`, excluding `UNKNOWN`), mean 4.3, maximum 30. The 3,429 cases touched by one resource are the instant-decline cases, handled by the system alone.

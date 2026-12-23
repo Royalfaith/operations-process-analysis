@@ -1,5 +1,5 @@
 outcome,cases,mean_days,median_days,p90_days,max_days
-Approved (activated),2246,16.735,14.486,28.781,137.221
-Cancelled,2807,18.6,16.846,31.827,91.455
-Declined,7635,2.048,0.008,7.871,76.946
-Open (no terminal state),399,18.613,16.075,29.908,67.265
+Declined,7635,2.048,0.008,7.873,76.95
+Cancelled,2807,18.600,16.846,31.831,91.46
+Approved (activated),2246,16.735,14.486,28.788,137.22
+Open (no terminal state),399,18.613,16.075,29.916,67.26

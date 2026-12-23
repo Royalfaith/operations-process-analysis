@@ -398,7 +398,7 @@ term_evt AS (
   FROM first_term t
   JOIN event_log e ON e.case_id = t.case_id AND e.event_index = t.term_idx
 )
-SELECT t.term_act, e.activity, COUNT(*) AS events
+SELECT t.term_act AS after_terminal_activity, e.activity, COUNT(*) AS events
 FROM term_evt t
 JOIN event_log e ON e.case_id = t.case_id AND e.event_index > t.term_idx
 GROUP BY t.term_act, e.activity

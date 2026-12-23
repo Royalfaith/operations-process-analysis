@@ -1,6 +1,6 @@
-resource,events,cases_touched,activities
-112,45687,13087,12
-UNKNOWN,18010,3528,7
+resource_label,events,cases_touched,activities
+112 (system/automated),45687,13087,12
+UNKNOWN (not recorded in log),18010,3528,7
 11169,7825,1714,17
 10138,7690,1022,20
 11181,7551,1736,16
@@ -64,7 +64,7 @@ UNKNOWN,18010,3528,7
 11111,39,23,9
 11079,36,16,5
 10124,10,5,5
-10125,6,2,2
 11269,6,3,3
+10125,6,2,2
 11254,5,2,1
 10821,2,1,1

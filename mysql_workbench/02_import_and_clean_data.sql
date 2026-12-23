@@ -72,6 +72,9 @@ FROM event_log_staging;
 --    * has_repeat_w = 1 if any W_ activity COMPLETEs more than once
 --    * amount_band from requested amount (right-closed bands, as shipped)
 -- ---------------------------------------------------------------------
+INSERT INTO case_log (case_id, amount_req, amount_band, reg_date, start_ts, end_ts,
+                      duration_days, outcome, n_events, n_resources, variant,
+                      n_nabellen_starts, service_days_total, has_repeat_w)
 WITH svc AS (
   SELECT case_id, activity, lifecycle, event_ts,
          LEAD(lifecycle) OVER w AS next_l,
@@ -116,9 +119,6 @@ case_agg AS (
   FROM event_log
   GROUP BY case_id
 )
-INSERT INTO case_log (case_id, amount_req, amount_band, reg_date, start_ts, end_ts,
-                      duration_days, outcome, n_events, n_resources, variant,
-                      n_nabellen_starts, service_days_total, has_repeat_w)
 SELECT
   c.case_id,
   c.amount_req,
