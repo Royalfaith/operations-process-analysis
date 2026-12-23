@@ -1,0 +1,4 @@
+terminal_activity,outcome_label,cases_with_terminal_event,cases_with_events_after,pct_of_those_cases,events_after
+A_DECLINED,Declined,7635,4206,55.1,4589
+A_CANCELLED,Cancelled,2807,2152,76.7,2798
+A_ACTIVATED,Approved (activated),2246,2246,100.0,4361

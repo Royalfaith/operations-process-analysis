@@ -1,0 +1,5 @@
+outcome,cases,pct_of_cases
+Declined,7635,58.34
+Cancelled,2807,21.45
+Approved (activated),2246,17.16
+Open (no terminal state),399,3.05

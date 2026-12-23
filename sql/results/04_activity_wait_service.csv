@@ -1,0 +1,7 @@
+activity,wait_n,wait_mean_days,wait_median_days,wait_p90_days,service_n,service_mean_days,service_median_days,service_p90_days
+W_Afhandelen leads,4771,0.2133,0.0295,0.6154,5897,0.0118,0.0013,0.0059
+W_Beoordelen fraude,124,0.9132,0.4263,2.8357,270,0.0064,0.0001,0.0007
+W_Completeren aanvraag,7370,0.2435,0.0731,0.7224,23512,0.0071,0.0019,0.0093
+W_Nabellen incomplete dossiers,2383,0.0661,0.0286,0.1578,11400,0.0088,0.0015,0.0099
+W_Nabellen offertes,6619,2.8226,0.0012,7.7225,22405,0.0065,0.0012,0.0043
+W_Valideren aanvraag,4972,1.8102,1.0747,4.9231,7889,0.0145,0.0084,0.0254

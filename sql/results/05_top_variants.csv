@@ -1,0 +1,16 @@
+variant,cases,pct_of_cases,rank,dominant_outcome
+A_SUBMITTED > A_PARTLYSUBMITTED > A_DECLINED,3429,26.2,1,Declined
+A_SUBMITTED > A_PARTLYSUBMITTED > W_Afhandelen leads > W_Afhandelen leads > A_DECLINED > W_Afhandelen leads,1872,14.3,2,Declined
+A_SUBMITTED > A_PARTLYSUBMITTED > W_Afhandelen leads > W_Afhandelen leads > W_Afhandelen leads > W_Afhandelen leads > A_DECLINED > W_Afhandelen leads,271,2.07,3,Declined
+A_SUBMITTED > A_PARTLYSUBMITTED > W_Afhandelen leads > W_Afhandelen leads > A_PREACCEPTED > W_Completeren aanvraag > W_Afhandelen leads > W_Completeren aanvraag > A_DECLINED > W_Completeren aanvraag,209,1.6,4,Declined
+A_SUBMITTED > A_PARTLYSUBMITTED > A_PREACCEPTED > W_Completeren aanvraag > W_Completeren aanvraag > A_DECLINED > W_Completeren aanvraag,160,1.22,5,Declined
+A_SUBMITTED > A_PARTLYSUBMITTED > A_PREACCEPTED > W_Completeren aanvraag > W_Completeren aanvraag > A_CANCELLED > W_Completeren aanvraag,134,1.02,6,Cancelled
+A_SUBMITTED > A_PARTLYSUBMITTED > W_Afhandelen leads > W_Afhandelen leads > A_PREACCEPTED > W_Completeren aanvraag > W_Afhandelen leads > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > A_DECLINED > W_Completeren aanvraag,126,0.96,7,Declined
+A_SUBMITTED > A_PARTLYSUBMITTED > A_PREACCEPTED > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > A_DECLINED > W_Completeren aanvraag,93,0.71,8,Declined
+A_SUBMITTED > A_PARTLYSUBMITTED > A_PREACCEPTED > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > A_CANCELLED > W_Completeren aanvraag,87,0.66,9,Cancelled
+A_SUBMITTED > A_PARTLYSUBMITTED > W_Afhandelen leads > W_Afhandelen leads > A_PREACCEPTED > W_Completeren aanvraag > W_Afhandelen leads > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > A_DECLINED > W_Completeren aanvraag,74,0.57,10,Declined
+A_SUBMITTED > A_PARTLYSUBMITTED > A_PREACCEPTED > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > A_CANCELLED > W_Completeren aanvraag,63,0.48,11,Cancelled
+A_SUBMITTED > A_PARTLYSUBMITTED > W_Afhandelen leads > W_Afhandelen leads > W_Afhandelen leads > W_Afhandelen leads > W_Afhandelen leads > W_Afhandelen leads > A_DECLINED > W_Afhandelen leads,58,0.44,12,Declined
+A_SUBMITTED > A_PARTLYSUBMITTED > W_Afhandelen leads > W_Afhandelen leads > A_PREACCEPTED > W_Completeren aanvraag > W_Afhandelen leads > W_Completeren aanvraag > A_CANCELLED > W_Completeren aanvraag,55,0.42,13,Cancelled
+A_SUBMITTED > A_PARTLYSUBMITTED > W_Afhandelen leads > W_Afhandelen leads > A_PREACCEPTED > W_Completeren aanvraag > W_Afhandelen leads > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > A_DECLINED > W_Completeren aanvraag,54,0.41,14,Declined
+A_SUBMITTED > A_PARTLYSUBMITTED > A_PREACCEPTED > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > W_Completeren aanvraag > A_DECLINED > W_Completeren aanvraag,44,0.34,15,Declined

@@ -1,0 +1,5 @@
+outcome,cases,median_lead_days,mean_lead_days,median_service_days,mean_service_days,service_share_of_median_lead_pct
+Approved (activated),2246,14.4855,16.7354,0.049,0.1046,0.34
+Cancelled,2807,16.8461,18.5996,0.0184,0.0649,0.11
+Declined,7635,0.0078,2.0481,0.0007,0.0201,8.97
+Open (no terminal state),399,16.0746,18.6125,0.023,0.0691,0.14

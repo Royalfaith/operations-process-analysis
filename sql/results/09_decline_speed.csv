@@ -1,0 +1,6 @@
+time_to_decline,pct_of_declines,declines
+<=1 hour,61.7,4710
+1 hour-1 day,21.4,1636
+1-7 days,6.5,495
+7-30 days,9.4,720
+>30 days,1.0,74

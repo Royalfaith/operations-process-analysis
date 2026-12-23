@@ -1,0 +1,20 @@
+after_terminal_activity,activity,events
+A_ACTIVATED,W_Valideren aanvraag,2067
+A_ACTIVATED,A_REGISTERED,941
+A_ACTIVATED,A_APPROVED,659
+A_ACTIVATED,O_ACCEPTED,409
+A_ACTIVATED,W_Nabellen incomplete dossiers,241
+A_ACTIVATED,W_Nabellen offertes,37
+A_ACTIVATED,W_Wijzigen contractgegevens,7
+A_CANCELLED,W_Nabellen offertes,1022
+A_CANCELLED,O_CANCELLED,870
+A_CANCELLED,W_Completeren aanvraag,753
+A_CANCELLED,W_Nabellen incomplete dossiers,127
+A_CANCELLED,W_Valideren aanvraag,26
+A_DECLINED,W_Afhandelen leads,2234
+A_DECLINED,W_Completeren aanvraag,1113
+A_DECLINED,W_Valideren aanvraag,668
+A_DECLINED,O_DECLINED,383
+A_DECLINED,W_Nabellen incomplete dossiers,86
+A_DECLINED,W_Beoordelen fraude,57
+A_DECLINED,W_Nabellen offertes,48
